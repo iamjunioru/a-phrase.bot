@@ -1,130 +1,122 @@
-# a phrase bot
-# by dream
-# add libs
-from time import sleep
-from httplib2 import Response
-import tweepy
+import argparse
+import json
+import os
 import random
+import sys
+import time
+from datetime import date, datetime, timezone
+from pathlib import Path
 
-# twitter developers api connect
-bearer_token = ''
-api_key = ''
-api_key_secret = ''
-access_token = ''
-access_token_secret = ''
-
-# connect
-auth = tweepy.OAuthHandler(api_key, api_key_secret, access_token=access_token,
-access_token_secret=access_token_secret, callback=Response)
-api = tweepy.API(auth)
+BASE = Path(__file__).parent
+FRASES = BASE / "frases.json"
+POSTADAS = BASE / "postadas.json"
+LIMITE = 280
 
 
-def random_phrase():
-    p1 = ["posso voltar quantas vezes for preciso pra te mostrar que não há melhor lugar que o nosso mundo.",
-          "eu te amo, ek is lief vir, me dor wo, i love you, ti je zemra ime , gosto de ti, ich hoan dich gear, afekrishalehou, :..:| ..:| |..-.. .::”:.., :.:;, aishiteru, je t’adore, wo ie ni, mi amas vin, je t’aime, te ljubam,Tom ho’ichema… e enfim, eu te amo em todas as linguas.",
-          "ela é minha cura em meio a toda melancolia.",
-          "ela é o meu céu que jamais nublou.",
-          "você é meu inferno congelante.",
-          "minha motivação é não ter encontrado respostas pra nada.",
-          "ainda estou aqui tentando, todos os dias.",
-          "mantenha um pouco de fé no seu coração e use para viver amanhã.",
-          '"aqui é onde você precisa estar."',
-          "e quem disse que você é um em um milhão? você é bem melhor que isso.",
-          "eu queria que você fosse a última coisa na minha mente.",
-          "queria que você fosse a razão de eu fechar meus olhos.",
-          "became my downfall-",
-          "eu estarei bem se você nunca me perguntar.",
-          "cair é facil, mas só há um caminho para cima.",
-          "você pode ir se realmente quiser.",
-          "despedidas continuam me arrastando para baixo e eu estou lutando contra a gravidade...",
-          "eu acho engraçado que as pessoas que mais amamos são as que mais nos machucam.",
-          "eu sei que isso nunca vai acabar.",
-          "parece um fim que não consigo substituir.",
-          "nós envelhecemos mas nunca aprendemos a dizer adeus.",
-          "eu só quero viver como os do passado.",
-          "talvez assim eles se lembrem de mim quando eu partir.",
-          "eu posso falar qualquer merda que eu quiser porque eu não ligo mais pra nada.",
-          "eu vou continuar te amando por mais que você duvide.",
-          "eu penso sobre como é se sentir exausto tão jovem.",
-          "eu só quero morrer antes do meu coração começar a falhar.",
-          "e mesmo se não existir um deus, no dia que eu morrer, ao menos saberei que vivi o paraíso.",
-          "eu queria que ela fosse a minha yellow.",
-          "start again.",
-          "você sempre tem uma segunda chance, você poderia ir para casa e começar novamente.",
-          "você pode pode ser o que quiser.",
-          "você tem um coração afetuoso e uma mente linda. <3",
-          "anchor.",
-          "você pode ser a âncora de alguém.",
-          "suas lágrimas, um mar para eu nadar.",
-          "isso é tudo que sempre fomos?",
-          "não vá, você é metade de mim agora. :(",
-          "finding hope 2 a.m",
-          "tudo que somos está despencando pelo espaço numa queda interminável.",
-          "uma vida em repetição.",
-          "o que você não sabe pode te assustar.",
-          "seja honesto sobre seus sentimentos.",
-          "vamos sair daqui e viver como nos filmes.",
-          "cause i'm a fucking mess sometimes",
-          "morrendo lentamente.",
-          "eu não posso amar quando eu não consigo nem me amar.",
-          "my atlantis, we fall",
-          "eu te amei como Van Gogh amou as estrelas e você me amou como ele amou a vida.",
-          "eden - death of a dream - https://youtu.be/TwsZidGLzWY",
-          "novo amor - anchor - https://youtu.be/Ajsgx9yDY-0",
-          "in another life i would make you stay...",
-          "amei você no seu pior momento...",
-          "talvez noutra vida ou na próxima vida, seríamos finalmente eu e você. talvez o universo nos desse outra chance.",
-          "você não fazia parte do plano.",
-          "aquilo que te faz diferente é o que te torna especial.",
-          "e se o felizes para sempre existisse?",
-          "e um dia você poderá me encontrar onde o mar se derrama nas estrelas.",
-          "eu ficarei bem se você ficar.",
-          "a vida não é nada além de um sonho.",
-          "stargazing",
-          "como faz pra voltar no tempo?",
-          "simplesmente ela.",
-          "tu te tornas eternamente responsável por aquilo que cativas.",
-          "Imagine ser o suficiente para alguém.",
-          "falling in love is painful.",
-          "me compre comida e eu vou te amar para sempre.",
-          "50% idk 50% idc.",
-          "guarde seus sentimentos para alguém que realmente se importa com você.",
-          "você disse que estaria lá por mim. mas onde está você agora?",
-          "reza a lenda que conversas tarde da noite com amigos podem ser uma das melhores terapias.",
-          "me abraça pfv.........",
-          "apenas algo que me faça lembrar do que esqueci.",
-          "há lugares incríveis mesmo em tempos sombrios e se não houver, você pode ser aquele lugar, com infinitas capacidades.",
-          "desde que você chegou minhas borboletas pararam de voar e agora elas dançam.",
-          "e a convicção de que mágoas e tristezas que parecem eternas não duram para sempre.",
-          "why would you ever kiss me?",
-          "why not me?",
-          "me + you = <3",
-          "cânticos 4:7",
-          "no one, no one.",
-          "se tu me cativas, precisaremos um do outro, você será para mim o único no mundo.",
-          "engraçado que existem bilhões de galáxias, eu não sei a dimensão desse número. mas eu fico feliz por ter encontrado vocês no mesmo lugar.",
-          "desisto de você, mas ainda torço por nós dois.",
-          "a minhã mão longe da tua mão segue orbitando o nada na vasta solidão.",
-          "toda poesia do mundo não te definiria.",
-          "tantas estrelas no céu e eu fui me apaixonar por uma cadentekkkk."]
-
-    final_phrase = random.choice(p1)
-    return final_phrase
+def carregar(caminho, padrao):
+    if caminho.exists():
+        return json.loads(caminho.read_text(encoding="utf-8"))
+    return padrao
 
 
-while True:
-    api.update_status(status=random_phrase().lower())
-    print('------------------------------------------')
-    print('1. tweet enviado com sucesso!')
-    print('------------------------------------------')
-    sleep(100500) # 28h
-    api.update_status(status=random_phrase().lower())
-    print('------------------------------------------')
-    print('2. tweet enviado com sucesso!')
-    print('------------------------------------------')
-    sleep(80000) # 22h
-    api.update_status(status=random_phrase().lower())
-    print('------------------------------------------')
-    print('2. tweet enviado com sucesso!')
-    print('------------------------------------------')
-    sleep(150000) # 41h
+def elegiveis(frases, postadas_ids):
+    hoje = date.today()
+    ok = [
+        f for f in frases
+        if not f.get("revisar")
+        and len(f["texto"]) <= LIMITE
+        and f["id"] not in postadas_ids
+    ]
+    do_dia = [
+        f for f in ok
+        if hoje.month in f.get("meses", [])
+        or hoje.strftime("%m-%d") in f.get("datas", [])
+    ]
+    return do_dia or ok
+
+
+def escolher(frases, postadas):
+    ids = {p["id"] for p in postadas["postadas"]}
+    candidatas = elegiveis(frases, ids)
+    if not candidatas and ids:
+        print("banco esgotado, começando ciclo novo")
+        postadas["postadas"] = []
+        candidatas = elegiveis(frases, set())
+    if not candidatas:
+        return None
+    return random.choice(candidatas)
+
+
+def postar(texto):
+    import tweepy
+
+    faltando = [
+        nome for nome in (
+            "X_API_KEY", "X_API_KEY_SECRET",
+            "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET",
+        ) if not os.environ.get(nome)
+    ]
+    if faltando:
+        sys.exit(f"faltam variáveis de ambiente: {', '.join(faltando)}")
+
+    cliente = tweepy.Client(
+        bearer_token=os.environ.get("X_BEARER_TOKEN") or None,
+        consumer_key=os.environ["X_API_KEY"],
+        consumer_secret=os.environ["X_API_KEY_SECRET"],
+        access_token=os.environ["X_ACCESS_TOKEN"],
+        access_token_secret=os.environ["X_ACCESS_TOKEN_SECRET"],
+    )
+    resposta = cliente.create_tweet(text=texto)
+    return str(resposta.data["id"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description="posta 1 frase no x, às vezes")
+    parser.add_argument("--post", action="store_true",
+                        help="posta de verdade (sem isso é dry-run)")
+    parser.add_argument("--chance", type=float,
+                        default=float(os.environ.get("POST_CHANCE", "0.4")),
+                        help="probabilidade de postar nesta execução, 0 a 1")
+    parser.add_argument("--ignore-chance", action="store_true",
+                        help="ignora a chance (pra testar)")
+    args = parser.parse_args()
+
+    if not args.ignore_chance and random.random() > args.chance:
+        print(f"pulando desta vez (chance {args.chance:.0%}), até a próxima")
+        return
+
+    frases = carregar(FRASES, [])
+    postadas = carregar(POSTADAS, {"postadas": []})
+    frase = escolher(frases, postadas)
+    if frase is None:
+        print("nenhuma frase elegível, nada a postar")
+        return
+
+    texto = frase["texto"].lower()
+
+    if not args.post:
+        print(f"[dry-run] postaria: {texto}")
+        print(f"[dry-run] id {frase['id']}, {len(texto)} caracteres, "
+              f"{len(postadas['postadas'])} já postadas de {len(frases)}")
+        return
+
+    atraso = random.uniform(0, float(os.environ.get("MAX_DELAY_MINUTES", "0")))
+    if atraso:
+        print(f"esperando {atraso:.0f} min pra variar o horário")
+        time.sleep(atraso * 60)
+
+    tweet_id = postar(texto)
+    postadas["postadas"].append({
+        "id": frase["id"],
+        "tweet_id": tweet_id,
+        "postado_em": datetime.now(timezone.utc).isoformat(),
+    })
+    POSTADAS.write_text(
+        json.dumps(postadas, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"postado: {texto} (tweet {tweet_id})")
+
+
+if __name__ == "__main__":
+    main()
