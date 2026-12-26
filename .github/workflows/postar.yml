@@ -1,0 +1,66 @@
+name: postar frase
+
+on:
+  schedule:
+    - cron: "23 0 * * 1"
+    - cron: "41 14 * * 3"
+    - cron: "7 3 * * 5"
+    - cron: "53 22 * * 6"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "só simular, sem postar"
+        type: boolean
+        default: true
+      chance:
+        description: "probabilidade de postar, 0 a 1"
+        type: string
+        default: "0.4"
+
+permissions:
+  contents: write
+
+concurrency: postar-frase
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: rodar bot
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_KEY_SECRET: ${{ secrets.X_API_KEY_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          POST_CHANCE: ${{ inputs.chance || '0.4' }}
+          MAX_DELAY_MINUTES: "90"
+          POSTING_ENABLED: ${{ vars.POSTING_ENABLED }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python bot.py --ignore-chance
+          elif [ "${{ github.event_name }}" = "schedule" ] && [ "$POSTING_ENABLED" != "true" ]; then
+            python bot.py --ignore-chance
+          else
+            python bot.py --post
+          fi
+
+      - name: salvar controle de postadas
+        run: |
+          if git diff --quiet postadas.json; then
+            echo "nada postado, sem commit"
+          else
+            git config user.name "a-phrase-bot"
+            git config user.email "actions@github.com"
+            git add postadas.json
+            git commit -m "chore: update posted phrases [skip ci]"
+            git push
+          fi
